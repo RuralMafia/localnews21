@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LocalNews21 — Independent local journalism. Owned by the community. Accountable to no platform. Serving St. Louis and Southeast Missouri." />
+  <title>LocalNews21 — Independent Regional Media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* ── Warm CRT palette ── */
+      --bg:             #0e0b07;
+      --bg-warm:        #141008;
+      --bg-card:        #1b1610;
+      --bg-hover:       #231d13;
+      --bg-navy:        #091524;
+      --bg-navy-deep:   #060f1a;
+
+      --amber:          #e89a10;
+      --amber-bright:   #ffc830;
+      --amber-dim:      #9a6800;
+      --amber-ghost:    rgba(232, 154, 16, 0.10);
+      --amber-rule:     rgba(232, 154, 16, 0.22);
+
+      --cream:          #f0e4c4;
+      --cream-mid:      #b49860;
+      --cream-dim:      #6e5e3c;
+      --cream-dark:     #3e3220;
+
+      --rule:           #282010;
+      --rule-warm:      #362a16;
+
+      /* ── Typefaces ── */
+      --condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --mono:      'IBM Plex Mono', 'Courier New', monospace;
+      --sans:      'Source Sans 3', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ────────────────────────────────────────────────
+       CRT OVERLAYS — scanlines, vignette, grain
+    ──────────────────────────────────────────────── */
+
+    /* Scanlines */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0, 0, 0, 0.065) 3px,
+        rgba(0, 0, 0, 0.065) 4px
+      );
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* Vignette — edges darker like a CRT tube */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 38%, transparent 42%, rgba(0,0,0,0.48) 100%);
+      pointer-events: none;
+      z-index: 9997;
+    }
+
+    /* Grain overlay — SVG fractal noise applied via filter */
+    .crt-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9996;
+      opacity: 0.042;
+      filter: url(#crt-noise);
+      background: white;
+      mix-blend-mode: soft-light;
+    }
+
+    /* ────────────────────────────────────────────────
+       LAYOUT
+    ──────────────────────────────────────────────── */
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    section {
+      padding: 6rem 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    /* ────────────────────────────────────────────────
+       MASTHEAD
+    ──────────────────────────────────────────────── */
+
+    .masthead {
+      background: var(--bg-warm);
+      border-bottom: 1px solid var(--rule-warm);
+      position: relative;
+    }
+
+    /* Amber broadcast stripe at top */
+    .masthead::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: var(--amber);
+    }
+
+    .masthead-inner-wrap {
+      padding: 0.85rem 0;
+    }
+
+    .masthead-inner {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    /* Logo */
+    .masthead-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--cream);
+    }
+
+    .logo-signal {
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-family: var(--condensed);
+      font-weight: 900;
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .logo-21 {
+      color: var(--amber);
+    }
+
+    /* Center tagline */
+    .masthead-center {
+      text-align: center;
+    }
+
+    .masthead-tagline {
+      font-family: var(--condensed);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+    }
+
+    /* Channel bug — top-right corner identifier */
+    .channel-bug {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1.5px solid var(--amber-dim);
+      padding: 0.25rem 0.65rem 0.25rem 0.55rem;
+      font-family: var(--condensed);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+    }
+
+    .bug-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+      animation: bug-blink 3.5s ease-in-out infinite;
+    }
+
+    @keyframes bug-blink {
+      0%, 65%, 100% { opacity: 1; }
+      82%            { opacity: 0.2; }
+    }
+
+    .bug-ch {
+      opacity: 0.55;
+    }
+
+    /* ────────────────────────────────────────────────
+       HERO
+    ──────────────────────────────────────────────── */
+
+    .hero {
+      padding: 8rem 0 7rem;
+      background:
+        radial-gradient(ellipse at 28% 55%, rgba(232, 154, 16, 0.05) 0%, transparent 60%),
+        var(--bg);
+      border-top: none;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--condensed);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 1.5rem;
+      height: 2px;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .hero-headline {
+      font-family: var(--condensed);
+      font-size: clamp(3.6rem, 9vw, 7.5rem);
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--cream);
+      max-width: 14ch;
+      margin-bottom: 3rem;
+      /* Phosphor glow */
+      text-shadow:
+        0 0 50px rgba(240, 228, 185, 0.11),
+        0 0 100px rgba(232, 154, 16, 0.07);
+    }
+
+    .hero-headline em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    /* Chyron mission box — lower-third broadcast graphic */
+    .hero-chyron {
+      display: inline-block;
+      max-width: 50ch;
+    }
+
+    .chyron-stripe {
+      height: 4px;
+      background: var(--amber);
+    }
+
+    .chyron-body {
+      background: var(--bg-navy);
+      padding: 1.2rem 1.5rem 1.35rem;
+      border: 1px solid rgba(9, 21, 36, 0.9);
+      border-top: none;
+    }
+
+    .chyron-body-headline {
+      font-family: var(--condensed);
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cream);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .chyron-body-lines {
+      font-family: var(--condensed);
+      font-size: 0.92rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: var(--cream-mid);
+      line-height: 1.7;
+    }
+
+    /* ────────────────────────────────────────────────
+       SECTION CHYRON HEADERS
+    ──────────────────────────────────────────────── */
+
+    .section-chyron {
+      margin-bottom: 3.5rem;
+    }
+
+    /* Amber badge label — like a broadcast lower-third type indicator */
+    .chyron-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--condensed);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--amber);
+      padding: 0.28rem 0.7rem 0.28rem 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    /* Section headline — bold condensed, broadcast chyron scale */
+    .section-headline {
+      font-family: var(--condensed);
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1rem;
+    }
+
+    .section-intro {
+      color: var(--cream-mid);
+      font-size: 0.97rem;
+      max-width: 60ch;
+      line-height: 1.78;
+    }
+
+    /* ────────────────────────────────────────────────
+       PUBLICATIONS — channel lineup grid
+    ──────────────────────────────────────────────── */
+
+    #publications {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .pub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--rule-warm);
+      border: 1px solid var(--rule-warm);
+    }
+
+    .pub-card {
+      background: var(--bg-card);
+      transition: background 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pub-card:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Top amber genre strip — TV guide card visual */
+    .pub-card-strip {
+      height: 3px;
+      background: var(--amber);
+    }
+
+    .pub-card-inner {
+      padding: 1.7rem 1.6rem 1.9rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Channel number identifier */
+    .pub-channel {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--amber-dim);
+      margin-bottom: 0.9rem;
+    }
+
+    .pub-name {
+      font-family: var(--condensed);
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 0.7rem;
+    }
+
+    /* Region chyron tag */
+    .pub-region {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--condensed);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 1.2rem;
+    }
+
+    .pub-region::before {
+      content: '▸';
+      font-size: 0.58rem;
+    }
+
+    .pub-desc {
+      font-size: 0.875rem;
+      color: var(--cream-mid);
+      line-height: 1.65;
+      margin-top: auto;
+    }
+
+    /* ────────────────────────────────────────────────
+       ABOUT
+    ──────────────────────────────────────────────── */
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+
+    .about-body {
+      color: var(--cream-mid);
+      font-size: 0.97rem;
+      line-height: 1.82;
+    }
+
+    .about-body p + p { margin-top: 1.25rem; }
+
+    .about-body strong {
+      color: var(--cream);
+      font-weight: 600;
+    }
+
+    /* Three editorial pillars */
+    .about-pillars {
+      margin-top: 2.75rem;
+      border-top: 1px solid var(--rule-warm);
+      padding-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .pillar {
+      display: grid;
+      grid-template-columns: 2.75rem 1fr;
+      gap: 0.75rem;
+      align-items: start;
+    }
+
+    .pillar-num {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--amber-dim);
+      padding-top: 0.12rem;
+      letter-spacing: 0.04em;
+    }
+
+    .pillar-text {
+      font-size: 0.875rem;
+      color: var(--cream-mid);
+      line-height: 1.65;
+    }
+
+    .pillar-text strong {
+      display: block;
+      font-family: var(--condensed);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 0.2rem;
+    }
+
+    /* Right column — pull quote card */
+    .about-pull {
+      position: sticky;
+      top: 3rem;
+    }
+
+    .pull-quote-card {
+      background: var(--bg-navy);
+      border-left: 4px solid var(--amber);
+      padding: 2.25rem 2.25rem 2.25rem 2.25rem;
+    }
+
+    .pull-quote-card::before {
+      /* Amber top stripe on the card */
+      content: '';
+      display: block;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber), transparent);
+      margin-bottom: 2rem;
+      margin-left: -2.25rem;
+      margin-right: -2.25rem;
+      margin-top: -2.25rem;
+    }
+
+    .pull-quote-text {
+      font-family: var(--condensed);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1.3;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.01em;
+    }
+
+    .pull-quote-attr {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--amber-dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ────────────────────────────────────────────────
+       NOSTR — special broadcast card
+    ──────────────────────────────────────────────── */
+
+    #nostr {
+      background: var(--bg-warm);
+    }
+
+    .nostr-card {
+      background: var(--bg-navy);
+      border: 1px solid rgba(9, 21, 36, 0.5);
+      overflow: hidden;
+    }
+
+    /* Amber broadcast stripe at top of card */
+    .nostr-card::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: linear-gradient(90deg, var(--amber), rgba(232, 154, 16, 0.25));
+    }
+
+    .nostr-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .nostr-main {
+      padding: 3rem 3.5rem;
+      border-right: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .nostr-signal {
+      font-size: 2.25rem;
+      line-height: 1;
+      margin-bottom: 1.4rem;
+      color: var(--amber-dim);
+    }
+
+    .nostr-title {
+      font-family: var(--condensed);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+      line-height: 1.0;
+    }
+
+    .nostr-body {
+      color: var(--cream-mid);
+      font-size: 0.95rem;
+      line-height: 1.78;
+    }
+
+    .nostr-body p + p { margin-top: 1rem; }
+    .nostr-body strong { color: var(--cream); }
+
+    .nostr-aside {
+      padding: 3rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .nostr-tag {
+      display: inline-block;
+      font-family: var(--condensed);
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: rgba(232, 154, 16, 0.07);
+      border: 1px solid rgba(232, 154, 16, 0.2);
+      padding: 0.3rem 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .nostr-aside-text {
+      font-family: var(--condensed);
+      font-size: 1.2rem;
+      font-weight: 600;
+      font-style: italic;
+      color: rgba(240, 228, 196, 0.62);
+      line-height: 1.5;
+    }
+
+    /* ────────────────────────────────────────────────
+       CONTACT & FORMS
+    ──────────────────────────────────────────────── */
+
+    .forms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      margin-top: 3.5rem;
+    }
+
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule-warm);
+      overflow: hidden;
+    }
+
+    /* Amber top stripe per card */
+    .form-card::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: var(--amber);
+      opacity: 0.55;
+    }
+
+    .form-card-inner {
+      padding: 2.1rem 2rem 2.1rem;
+    }
+
+    .form-card-label {
+      font-family: var(--condensed);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.7rem;
+    }
+
+    .form-card-title {
+      font-family: var(--condensed);
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1.08;
+      color: var(--cream);
+      margin-bottom: 0.75rem;
+    }
+
+    .form-card-desc {
+      font-size: 0.875rem;
+      color: var(--cream-mid);
+      line-height: 1.7;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Form fields */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-family: var(--condensed);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber-dim);
+      margin-bottom: 0.32rem;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--rule-warm);
+      border-bottom: 1px solid rgba(154, 104, 0, 0.4);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      padding: 0.58rem 0.78rem;
+      outline: none;
+      border-radius: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .form-input::placeholder { color: var(--cream-dim); }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--amber-dim);
+      border-bottom-color: var(--amber);
+      box-shadow: 0 2px 0 -1px var(--amber), 0 0 14px rgba(232, 154, 16, 0.09);
+    }
+
+    /* Custom select arrow */
+    .form-select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%239a6800' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      padding-right: 2.2rem;
+    }
+
+    .form-select option {
+      background: #1b1610;
+      color: var(--cream);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 108px;
+      line-height: 1.6;
+    }
+
+    .form-submit {
+      display: block;
+      width: 100%;
+      background: var(--amber);
+      color: #0c0900;
+      font-family: var(--condensed);
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      padding: 0.78rem 1.5rem;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      margin-top: 0.65rem;
+      transition: background 0.14s;
+    }
+
+    .form-submit:hover { background: var(--amber-bright); }
+    .form-submit:active { transform: translateY(1px); }
+
+    /* ────────────────────────────────────────────────
+       FOOTER
+    ──────────────────────────────────────────────── */
+
+    .footer {
+      background: var(--bg-warm);
+      border-top: 1px solid var(--rule-warm);
+      position: relative;
+    }
+
+    /* Amber cap at top */
+    .footer::before {
+      content: '';
+      display: block;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber) 0%, rgba(232, 154, 16, 0.15) 100%);
+      opacity: 0.55;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      padding: 1.85rem 0;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--cream-dim);
+    }
+
+    .footer-wordmark {
+      font-family: var(--condensed);
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .footer-wordmark .logo-21 {
+      color: var(--amber-dim);
+    }
+
+    .footer-region {
+      font-family: var(--condensed);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream-dark);
+    }
+
+    .footer-copy {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--cream-dark);
+      letter-spacing: 0.04em;
+    }
+
+    /* ────────────────────────────────────────────────
+       RESPONSIVE
+    ──────────────────────────────────────────────── */
+
+    @media (max-width: 960px) {
+      .pub-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 3.5rem;
+      }
+
+      .about-pull {
+        position: static;
+      }
+
+      .nostr-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .nostr-main {
+        border-right: none;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        padding: 2.5rem;
+      }
+
+      .nostr-aside {
+        padding: 2.5rem;
+      }
+
+      .forms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 1.25rem; }
+      section { padding: 4rem 0; }
+      .hero { padding: 5rem 0 4rem; }
+      .pub-grid { grid-template-columns: 1fr; }
+      .masthead-center { display: none; }
+      .hero-headline { line-height: 0.92; }
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG filter definition for grain texture -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="crt-noise" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82 0.76" numOctaves="4" seed="7" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Grain overlay -->
+  <div class="crt-grain" aria-hidden="true"></div>
+
+  <!-- ── Masthead ── -->
+  <header class="masthead">
+    <div class="container">
+      <div class="masthead-inner-wrap">
+        <div class="masthead-inner">
+
+          <a href="/" class="masthead-logo" aria-label="LocalNews21 — Home">
+            <!-- Broadcast transmission signal icon -->
+            <svg class="logo-signal" width="20" height="18" viewBox="0 0 20 18" fill="none" aria-hidden="true">
+              <circle cx="10" cy="16" r="1.8" fill="currentColor"/>
+              <path d="M6.5 12.5 Q10 9 13.5 12.5"       stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M3 9 Q10 4.5 17 9"                stroke="currentColor" stroke-width="1.65" stroke-linecap="round" opacity="0.62"/>
+              <path d="M0.5 6 Q10 0.5 19.5 6"            stroke="currentColor" stroke-width="1.65" stroke-linecap="round" opacity="0.32"/>
+            </svg>
+            <span class="logo-text">LOCALNEWS<span class="logo-21">21</span></span>
+          </a>
+
+          <div class="masthead-center">
+            <span class="masthead-tagline">St. Louis &amp; Southeast Missouri — Independent Regional Media</span>
+          </div>
+
+          <!-- Channel bug — corner ID like a broadcast station -->
+          <div class="channel-bug" aria-label="Channel 21">
+            <span class="bug-dot" aria-hidden="true"></span>
+            <span class="bug-ch">CH</span>
+            <span>21</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="container">
+      <p class="hero-eyebrow">Regional Independent Media</p>
+      <h1 class="hero-headline">The <em>local</em><br>press is<br>still standing.</h1>
+      <!-- Broadcast lower-third chyron box -->
+      <div class="hero-chyron">
+        <div class="chyron-stripe"></div>
+        <div class="chyron-body">
+          <strong class="chyron-body-headline">Independent local journalism.</strong>
+          <p class="chyron-body-lines">Owned by the community.<br>Accountable to no platform.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Publications ── -->
+  <section id="publications">
+    <div class="container">
+      <div class="section-chyron">
+        <!-- Amber label badge — broadcast chyron label -->
+        <div class="chyron-label">
+          <!-- Broadcast "pause bar" icon -->
+          <svg width="9" height="8" viewBox="0 0 9 8" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2.5" height="8"/><rect x="4.5" y="0" width="2.5" height="8"/></svg>
+          Our Publications
+        </div>
+        <h2 class="section-headline">Six outlets. One region.</h2>
+        <p class="section-intro">Each publication operates independently, serving its own county and community. Together they form a network of record for the people, governments, and stories of greater St. Louis and the Southeast Missouri Ozarks.</p>
+      </div>
+
+      <!-- Program lineup grid -->
+      <div class="pub-grid">
+
+        <div class="pub-card">
+          <div class="pub-card-strip"></div>
+          <div class="pub-card-inner">
+            <p class="pub-channel">CH 01</p>
+            <h3 class="pub-name">St. François Herald</h3>
+            <p class="pub-region">St. François County</p>
+            <p class="pub-desc">Covering Farmington, Bonne Terre, and the mining communities of St. François County — municipal affairs, school boards, labor, and the economic stories shaping the region's future.</p>
+          </div>
+        </div>
+
+        <div class="pub-card">
+          <div class="pub-card-strip"></div>
+          <div class="pub-card-inner">
+            <p class="pub-channel">CH 02</p>
+            <h3 class="pub-name">Ste. Genevieve Sentinel</h3>
+            <p class="pub-region">Ste. Genevieve County</p>
+            <p class="pub-desc">The voice of Missouri's oldest permanent European settlement. History, culture, the Mississippi River, and the civic life of one of the state's most distinctive communities.</p>
+          </div>
+        </div>
+
+        <div class="pub-card">
+          <div class="pub-card-strip"></div>
+          <div class="pub-card-inner">
+            <p class="pub-channel">CH 03</p>
+            <h3 class="pub-name">Potosi Times</h3>
+            <p class="pub-region">Washington County</p>
+            <p class="pub-desc">Washington County's paper of record — local government, courts, schools, and community events from Potosi to Caledonia and the towns in between.</p>
+          </div>
+        </div>
+
+        <div class="pub-card">
+          <div class="pub-card-strip"></div>
+          <div class="pub-card-inner">
+            <p class="pub-channel">CH 04</p>
+            <h3 class="pub-name">Madison Monitor</h3>
+            <p class="pub-region">Madison County</p>
+            <p class="pub-desc">Independent coverage of Madison County — the small towns, the courthouse, the farms, and the people the wire services never find. Small county, big stories.</p>
+          </div>
+        </div>
+
+        <div class="pub-card">
+          <div class="pub-card-strip"></div>
+          <div class="pub-card-inner">
+            <p class="pub-channel">CH 05</p>
+            <h3 class="pub-name">River City Journal</h3>
+            <p class="pub-region">Greater St. Louis</p>
+            <p class="pub-desc">Urban and riverfront reporting for the metro and the communities on both sides of the Mississippi. Politics, neighborhoods, and the civic fabric of America's original western gateway.</p>
+          </div>
+        </div>
+
+        <div class="pub-card">
+          <div class="pub-card-strip"></div>
+          <div class="pub-card-inner">
+            <p class="pub-channel">CH 06</p>
+            <h3 class="pub-name">Parkland Homestead</h3>
+            <p class="pub-region">Ozark Parklands</p>
+            <p class="pub-desc">Rural living, agriculture, land stewardship, and community news from the Current River corridor and the Ozark highlands — reporting that treats rural life seriously.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── About ── -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <div class="about-body">
+          <div class="chyron-label" style="margin-bottom:1.25rem">
+            <svg width="9" height="8" viewBox="0 0 9 8" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2.5" height="8"/><rect x="4.5" y="0" width="2.5" height="8"/></svg>
+            Who We Are
+          </div>
+          <h2 class="section-headline" style="margin-bottom:2rem">Built for the community.<br>Beholden to no one else.</h2>
+
+          <p>LocalNews21 is an independent regional media company founded on a single conviction: communities deserve a press that is accountable to them, not to advertisers in distant cities, not to engagement algorithms, and not to the consolidation wave that has hollowed out local journalism across America.</p>
+          <p>We own and operate a network of county-level publications across St. Louis and Southeast Missouri. Each outlet covers its territory with staff who live there — people who see the school board candidates at the grocery store and know whose name is on the courthouse door.</p>
+          <p><strong>We do not have investors to satisfy.</strong> We do not chase national traffic. We do not publish content farms or SEO filler. Our revenue comes from local advertising and community support, and our editorial decisions are made by editors, not dashboards.</p>
+          <p>This is not a nostalgia project. It is a deliberate, permanent commitment to the idea that democracy requires a local press — and that a local press requires independence.</p>
+
+          <div class="about-pillars">
+            <div class="pillar">
+              <span class="pillar-num">01/</span>
+              <div class="pillar-text">
+                <strong>Editorial Independence</strong>
+                No advertiser, platform, or political figure directs our coverage. Editorial decisions are made by editors alone.
+              </div>
+            </div>
+            <div class="pillar">
+              <span class="pillar-num">02/</span>
+              <div class="pillar-text">
+                <strong>Community Ownership</strong>
+                LocalNews21 is structured to remain in community hands. We are not for sale to a hedge fund or a media conglomerate.
+              </div>
+            </div>
+            <div class="pillar">
+              <span class="pillar-num">03/</span>
+              <div class="pillar-text">
+                <strong>Permanent Mission</strong>
+                Profitability matters, but it is a means to an end. The mission is the continued existence of a credible local press — full stop.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky pull-quote card -->
+        <div class="about-pull">
+          <div class="pull-quote-card">
+            <blockquote class="pull-quote-text">"The decline of local news is not a market failure. It is a structural one — and it requires a structural answer."</blockquote>
+            <p class="pull-quote-attr">LocalNews21, founding statement</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Nostr ── -->
+  <section id="nostr">
+    <div class="container">
+      <div class="nostr-card">
+        <div class="nostr-inner">
+
+          <div class="nostr-main">
+            <div class="nostr-signal" aria-hidden="true">⚡</div>
+            <h2 class="nostr-title">Available on Nostr</h2>
+            <div class="nostr-body">
+              <p>All LocalNews21 publications publish to <strong>Nostr</strong> — the open, decentralized protocol for censorship-resistant communication.</p>
+              <p>We believe the infrastructure of journalism matters as much as its editorial integrity. A free press that depends entirely on corporate platforms to distribute its work is not truly free. Nostr gives our readers a channel that no company can revoke, throttle, or algorithmically suppress.</p>
+              <p>If you're sovereignty-minded — if you want to follow local news without feeding an engagement machine — <strong>find us on Nostr.</strong> Our npubs are listed on each publication's individual site.</p>
+            </div>
+          </div>
+
+          <div class="nostr-aside">
+            <div class="nostr-tag">Protocol-native journalism</div>
+            <p class="nostr-aside-text">"We publish to Nostr because the distribution of journalism should not be owned by the same companies whose power journalism exists to check."</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Contact ── -->
+  <section id="contact">
+    <div class="container">
+      <div class="section-chyron">
+        <div class="chyron-label">
+          <svg width="9" height="8" viewBox="0 0 9 8" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2.5" height="8"/><rect x="4.5" y="0" width="2.5" height="8"/></svg>
+          Get in Touch
+        </div>
+        <h2 class="section-headline">Work with us.</h2>
+        <p class="section-intro">We accept advertising from local businesses and organizations whose work is relevant to the communities we serve. We also welcome contributor pitches from journalists, writers, and community members with something worth saying.</p>
+      </div>
+
+      <div class="forms-grid">
+
+        <!-- ── Advertising form — Formspree xdapplgr ── -->
+        <div class="form-card">
+          <div class="form-card-inner">
+            <p class="form-card-label">Advertising</p>
+            <h3 class="form-card-title">Reach local readers who actually read.</h3>
+            <p class="form-card-desc">Our readers are engaged, local, and not scrolling past you. Advertising with LocalNews21 supports independent journalism and puts your message in front of the community you're trying to reach. County-specific and network-wide placements available.</p>
+            <form action="https://formspree.io/f/xdapplgr" method="POST">
+              <div class="form-group">
+                <label class="form-label" for="adv-company">Company Name</label>
+                <input class="form-input" type="text" id="adv-company" name="company_name" required placeholder="Your organization" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adv-contact">Contact Name</label>
+                <input class="form-input" type="text" id="adv-contact" name="contact_name" required placeholder="Your name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adv-email">Email</label>
+                <input class="form-input" type="email" id="adv-email" name="email" required placeholder="you@company.com" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adv-phone">Phone</label>
+                <input class="form-input" type="tel" id="adv-phone" name="phone" placeholder="(000) 000-0000" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adv-budget">Monthly Budget</label>
+                <select class="form-select" id="adv-budget" name="budget_range" required>
+                  <option value="" disabled selected>Select a range</option>
+                  <option value="under-500">Under $500/month</option>
+                  <option value="500-2000">$500–2,000/month</option>
+                  <option value="2000-plus">$2,000+/month</option>
+                </select>
+              </div>
+              <button class="form-submit" type="submit">Submit Inquiry &rarr;</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- ── Story tips / pitches form — Formspree mlgoowne ── -->
+        <div class="form-card">
+          <div class="form-card-inner">
+            <p class="form-card-label">Contributor Pitches</p>
+            <h3 class="form-card-title">Got a story that needs telling?</h3>
+            <p class="form-card-desc">We welcome pitches from journalists, community members, subject-matter experts, and anyone with original reporting or sharp analysis about the communities we cover. We pay for work we publish. Introduce yourself and your idea.</p>
+            <form action="https://formspree.io/f/mlgoowne" method="POST">
+              <div class="form-group">
+                <label class="form-label" for="pitch-name">Name</label>
+                <input class="form-input" type="text" id="pitch-name" name="name" required placeholder="Your full name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pitch-email">Email</label>
+                <input class="form-input" type="email" id="pitch-email" name="email" required placeholder="you@example.com" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pitch-pub">Publication</label>
+                <select class="form-select" id="pitch-pub" name="publication" required>
+                  <option value="" disabled selected>Select a publication</option>
+                  <option value="st-francois-herald">St. François Herald</option>
+                  <option value="ste-genevieve-sentinel">Ste. Genevieve Sentinel</option>
+                  <option value="potosi-times">Potosi Times</option>
+                  <option value="madison-monitor">Madison Monitor</option>
+                  <option value="river-city-journal">River City Journal</option>
+                  <option value="parkland-homestead">Parkland Homestead</option>
+                  <option value="general">General / Any</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pitch-idea">Story Idea or Pitch</label>
+                <textarea class="form-textarea" id="pitch-idea" name="story_pitch" required placeholder="Tell us what you want to report and why it matters to this community."></textarea>
+              </div>
+              <button class="form-submit" type="submit">Submit Pitch &rarr;</button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="/" class="footer-logo" aria-label="LocalNews21">
+          <svg width="14" height="13" viewBox="0 0 20 18" fill="none" aria-hidden="true" style="color:var(--amber-dim)">
+            <circle cx="10" cy="16" r="1.8" fill="currentColor"/>
+            <path d="M6.5 12.5 Q10 9 13.5 12.5"   stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+            <path d="M3 9 Q10 4.5 17 9"             stroke="currentColor" stroke-width="1.65" stroke-linecap="round" opacity="0.62"/>
+            <path d="M0.5 6 Q10 0.5 19.5 6"         stroke="currentColor" stroke-width="1.65" stroke-linecap="round" opacity="0.32"/>
+          </svg>
+          <span class="footer-wordmark">LOCALNEWS<span class="logo-21">21</span></span>
+        </a>
+        <span class="footer-region">St. Louis &amp; Southeast Missouri</span>
+        <span class="footer-copy">&copy; 2025 LocalNews21. Independent regional media.</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
